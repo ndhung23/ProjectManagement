@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="screen-title">{{ 'Edit User' if user else 'Add User' }}</h1>
+<form class="form-panel" method="post">
+    <div class="row g-3">
+        <div class="col-md-4"><label class="form-label">Name</label><input class="form-control" name="name" value="{{ user.name if user else '' }}" required></div>
+        <div class="col-md-4"><label class="form-label">Code</label><input class="form-control" name="code" value="{{ user.code if user else '' }}" required></div>
+        <div class="col-md-4">
+            <label class="form-label">Role</label>
+            <select class="form-select" name="role" required>
+                {% for role in ['admin', 'manager', 'leader', 'staff'] %}
+                <option value="{{ role }}" {{ 'selected' if user and user.role == role else '' }}>{{ role }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6"><label class="form-label">Outlook</label><input class="form-control" name="outlook" value="{{ user.outlook if user else '' }}" required></div>
+        <div class="col-md-3">
+            <label class="form-label">Manager</label>
+            <select class="form-select" name="manager_id">
+                <option value="">None</option>
+                {% for option in users %}
+                <option value="{{ option.id }}" {{ 'selected' if user and user.manager_id == option.id else '' }}>{{ option.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Leader</label>
+            <select class="form-select" name="leader_id">
+                <option value="">None</option>
+                {% for option in users %}
+                <option value="{{ option.id }}" {{ 'selected' if user and user.leader_id == option.id else '' }}>{{ option.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label d-block">Gender</label>
+            {% for gender in ['male', 'female', 'other'] %}
+            <div class="form-check form-check-inline">
+                <input class="form-check-input" type="radio" name="gender" id="gender{{ gender }}" value="{{ gender }}" {{ 'checked' if (user and user.gender == gender) or (not user and gender == 'male') else '' }}>
+                <label class="form-check-label" for="gender{{ gender }}">{{ gender|title }}</label>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="col-md-3"><label class="form-label">Password</label><input class="form-control" type="password" name="password" value="{{ user.password if user else '' }}" required></div>
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select class="form-select" name="status">
+                <option value="Active" {{ 'selected' if not user or user.status == 'Active' else '' }}>Active</option>
+                <option value="Inactive" {{ 'selected' if user and user.status == 'Inactive' else '' }}>Inactive</option>
+            </select>
+        </div>
+    </div>
+    <div class="form-actions">
+        <button class="btn btn-success" type="submit">Save</button>
+        <a class="btn btn-secondary" href="{{ url_for('main.users') }}">Back</a>
+    </div>
+</form>
+{% endblock %}

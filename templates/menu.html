@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="menu-title">MENU</h1>
+<div class="menu-buttons">
+    {% if can_manage_projects %}
+    <a class="menu-button" href="{{ url_for('main.add_project') }}">1 Add Project</a>
+    <a class="menu-button" href="{{ url_for('main.overall_projects') }}">2 Cancel Project <span>({{ cancel_count }})</span></a>
+    {% endif %}
+    {% if can_upload %}
+    <a class="menu-button" href="{{ url_for('main.upload_file_global') }}">3 Upload File</a>
+    {% endif %}
+    <a class="menu-button" href="{{ url_for('main.export_report') }}">4 Export Report</a>
+</div>
+<div class="bottom-bar justify-content-end">
+    <a class="btn btn-teal" href="{{ url_for('main.overall_projects') }}">Main screen</a>
+</div>
+{% endblock %}

@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block content %}
+<div data-auto-redirect-url="{{ url_for('main.waiting_screen_2') }}" data-auto-redirect-ms="30000"></div>
+<h1 class="center-title">Waiting Screen 1</h1>
+<div class="waiting-note">Time: 30 seconds</div>
+<div class="row g-3 waiting-grid">
+    {% for project in projects %}
+    <div class="col-md-6">
+        <div class="waiting-card">
+            <div class="waiting-card-header"><span>Project name</span><strong>{{ project.project_name }}</strong></div>
+            <div class="waiting-row"><span>Assy P/N</span><strong>{{ project.assy_pn }}</strong></div>
+            <div class="waiting-row"><span>1QA</span><strong>{{ project.one_qa }}</strong></div>
+            <div class="waiting-row"><span>2QA</span><strong>{{ project.two_qa }}</strong></div>
+            <div class="waiting-row"><span>SOP</span><strong>{{ project.sop }}</strong></div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+<div class="bottom-bar justify-content-end"><a class="btn btn-teal" href="{{ url_for('main.overall_projects') }}">Main screen</a></div>
+{% endblock %}

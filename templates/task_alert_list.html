@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="screen-title">Task Alert List</h1>
+<form class="filter-panel row g-2 justify-content-end mb-2" method="get">
+    <div class="col-md-3">
+        <label class="form-label">Project status</label>
+        <select class="form-select" name="status">
+            <option value="">---</option>
+            {% for status in task_statuses %}
+            <option value="{{ status }}" {{ 'selected' if request.args.get('status') == status else '' }}>{{ status }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-1 d-flex align-items-end">
+        <button class="btn btn-teal w-100" type="submit">Refresh</button>
+    </div>
+</form>
+<h5>Overdue/Due soon Task list</h5>
+<div class="table-responsive">
+    <table class="table table-bordered schedule-table align-middle">
+        <thead>
+        <tr>
+            <th>Task ID</th>
+            <th>Project Name</th>
+            <th>Task Name</th>
+            <th>Task P.I.C</th>
+            <th>Status</th>
+            <th>Task P.I.C Reply</th>
+            <th>Reply Date</th>
+            <th>Remind Status</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for task in tasks %}
+        {% set visual = task_status(task) %}
+        {% set reply = reply_badge(task) %}
+        <tr>
+            <td>{{ task.task_code }}</td>
+            <td>{{ task.project.project_name }}</td>
+            <td>{{ task.task_name }}</td>
+            <td>{{ task.task_pic.name }}</td>
+            <td><span class="status-pill status-{{ visual|lower|replace(' ', '-') }}">{{ visual }}</span></td>
+            <td><span class="badge badge-{{ reply[1] }}">{{ reply[0] }}</span></td>
+            <td>{{ task.replied_at|date_fmt }}</td>
+            <td>
+                <span class="badge {{ 'text-bg-success' if task.remind_status == 'Reminded' else 'text-bg-secondary' }}">{{ task.remind_status }}</span>
+                {% if task.reminded_at %}<div><small>{{ task.reminded_at|date_fmt }}</small></div>{% endif %}
+            </td>
+            <td class="action-buttons">
+                {% if current_user.id == task.task_pic_id %}
+                <button class="icon-btn" data-bs-toggle="modal" data-bs-target="#replyModal{{ task.id }}" type="button" title="Task PIC reply">
+                    <img src="{{ url_for('static', filename='icons/reply.svg') }}" alt="Reply">
+                </button>
+                {% endif %}
+                {% if current_user.role in ['admin', 'manager'] or current_user.id == task.project.project_pic_id %}
+                <form method="post" action="{{ url_for('main.task_remind', id=task.id) }}">
+                    <button class="icon-btn {{ 'icon-success' if task.remind_status == 'Reminded' else '' }}" type="submit" title="{{ 'Clear remind' if task.remind_status == 'Reminded' else 'Team remind' }}">
+                        <img src="{{ url_for('static', filename='icons/bell-fill.svg' if task.remind_status == 'Reminded' else 'icons/bell.svg') }}" alt="Remind">
+                    </button>
+                </form>
+                {% endif %}
+                {% if can_mark_done(current_user, task) %}
+                <form method="post" action="{{ url_for('main.task_done', id=task.id) }}">
+                    <button class="icon-btn icon-success" type="submit" title="Done">
+                        <img src="{{ url_for('static', filename='icons/check2-circle.svg') }}" alt="Done">
+                    </button>
+                </form>
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% for task in tasks %}
+{% if current_user.id == task.task_pic_id %}
+<div class="modal fade" id="replyModal{{ task.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{{ url_for('main.task_reply', id=task.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Task P.I.C Reply</h5>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <label class="form-label">Reply content</label>
+                    <textarea class="form-control" name="reply_text" rows="5" required>{{ task.reply_text or '' }}</textarea>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Close</button>
+                    <button class="btn btn-primary" type="submit">Submit Reply</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endif %}
+{% endfor %}
+
+<div class="bottom-row">
+    <div class="status-group">
+        <span class="status-chip danger">Overdue ({{ overdue_count }})</span>
+        <span class="status-chip warning">Due soon ({{ due_soon_count }})</span>
+    </div>
+    <div class="function-group">
+        {% if show_sidebar %}<a class="btn btn-teal" href="{{ url_for('main.menu') }}">Menu</a>{% endif %}
+        <a class="btn btn-teal" href="{{ url_for('main.overall_projects') }}">Back</a>
+        <a class="btn btn-teal" href="{{ url_for('main.overall_projects') }}">Main screen</a>
+        {% if current_user.role == 'staff' %}
+        <a class="btn btn-outline-dark" href="{{ url_for('main.logout') }}">Logout</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

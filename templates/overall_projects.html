@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="screen-title">Overall Projects</h1>
+
+{% if current_user.role == 'staff' and staff_alerts %}
+<div class="alert alert-warning staff-alert">
+    <strong>Task alert:</strong>
+    You have {{ staff_alerts|length }} task(s) in Due soon or Overdue status.
+    <a href="{{ url_for('main.task_alert_list') }}">Open Task Alert List</a>
+</div>
+{% endif %}
+
+<form class="filter-panel row g-3 align-items-end mb-3" method="get" data-filter-form>
+    <div class="col-md-2">
+        <label class="form-label">Criteria</label>
+        <select class="form-select" name="criteria" data-submit-on-change>
+            <option value="">---</option>
+            <option value="NP" {{ 'selected' if request.args.get('criteria') == 'NP' else '' }}>NP</option>
+            <option value="ECI" {{ 'selected' if request.args.get('criteria') == 'ECI' else '' }}>ECI</option>
+        </select>
+    </div>
+    {% if current_user.role in ['admin', 'manager'] %}
+    <div class="col-md-2">
+        <label class="form-label">Leader</label>
+        <select class="form-select" name="leader_id" data-submit-on-change>
+            <option value="">---</option>
+            {% for leader in leaders %}
+            <option value="{{ leader.id }}" {{ 'selected' if request.args.get('leader_id') == leader.id|string else '' }}>{{ leader.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    {% endif %}
+    <div class="col-md-2">
+        <label class="form-label">Select project</label>
+        <select class="form-select" name="project_id" data-submit-on-change>
+            <option value="">---</option>
+            {% for project in project_options %}
+            <option value="{{ project.id }}" {{ 'selected' if request.args.get('project_id') == project.id|string else '' }}>{{ project.project_name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">P.I.C</label>
+        <select class="form-select" name="pic_id">
+            <option value="">---</option>
+            {% for user in pic_users %}
+            <option value="{{ user.id }}" {{ 'selected' if request.args.get('pic_id') == user.id|string else '' }}>{{ user.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Date</label>
+        <input class="form-control" type="date" name="date" value="{{ request.args.get('date', '') }}">
+    </div>
+    <div class="col-md-2">
+        <label class="form-label">Project status</label>
+        <select class="form-select" name="status">
+            <option value="">---</option>
+            {% for status in project_statuses %}
+            <option value="{{ status }}" {{ 'selected' if request.args.get('status') == status else '' }}>{{ status }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-1">
+        <button class="btn btn-teal w-100" type="submit">Search</button>
+    </div>
+</form>
+
+<div class="table-responsive">
+    <table class="table table-bordered schedule-table align-middle">
+        <thead>
+        <tr>
+            <th>Criteria</th>
+            <th>Project Name</th>
+            <th>Project P.I.C</th>
+            <th>Start Date</th>
+            <th>End Date</th>
+            <th>Status</th>
+            <th>Action</th>
+        </tr>
+        </thead>
+        <tbody>
+        {% for project in projects %}
+        {% set visual = visual_status(project) %}
+        <tr>
+            <td>{{ project.criteria }}</td>
+            <td>
+                <button class="project-link" type="button" data-bs-toggle="popover" data-bs-title="{{ project.project_name }}"
+                    data-bs-content="<table class='popover-table'><tr><th>Planned Start Date</th><th>Planned End Date</th></tr><tr><td>{{ project.start_date|date_fmt }}</td><td>{{ project.end_date|date_fmt }}</td></tr></table>">
+                    {{ project.project_name }}
+                </button>
+            </td>
+            <td>{{ project.project_pic.name }}</td>
+            <td>{{ project.start_date|date_fmt }}</td>
+            <td>{{ project.end_date|date_fmt }}</td>
+            <td><span class="status-pill status-{{ visual|lower|replace(' ', '-') }}">{{ visual }}</span></td>
+            <td>
+                <a class="icon-btn" href="{{ url_for('main.project_detail', id=project.id) }}" title="View">
+                    <img src="{{ url_for('static', filename='icons/eye.svg') }}" alt="View">
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="bottom-row">
+    <div class="status-group">
+        <span class="status-chip danger">Overdue ({{ counts['Overdue'] }})</span>
+        <span class="status-chip warning">Due soon ({{ counts['Due soon'] }})</span>
+        <span class="status-chip neutral">On going ({{ counts['On going'] }})</span>
+        <span class="status-chip cancel">Cancel ({{ counts['Cancel'] }})</span>
+        <span class="status-chip done">Done ({{ counts['Done'] }})</span>
+    </div>
+    <div class="function-group">
+        {% if show_sidebar %}<a class="btn btn-teal" href="{{ url_for('main.menu') }}">Menu</a>{% endif %}
+        <a class="btn btn-teal" href="{{ url_for('main.task_alert_list') }}">Task Alert List</a>
+        <a class="btn btn-teal" href="{{ url_for('main.overall_projects') }}">Main screen</a>
+        {% if current_user.role == 'staff' %}
+        <a class="btn btn-outline-dark" href="{{ url_for('main.logout') }}">Logout</a>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="screen-title">Add Project</h1>
+<form class="form-panel" method="post">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Criteria *</label>
+            <select class="form-select" name="criteria" required>
+                <option value="">Select</option>
+                <option value="NP">NP</option>
+                <option value="ECI">ECI</option>
+                <option value="PCR">PCR</option>
+            </select>
+        </div>
+        <div class="col-md-9">
+            <label class="form-label">Project name *</label>
+            <input class="form-control" name="project_name" required>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Project P.I.C *</label>
+            <select class="form-select" name="project_pic_id" required>
+                <option value="">Select</option>
+                {% for user in users %}
+                <option value="{{ user.id }}">{{ user.name }} ({{ user.role }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label class="form-label">Leader *</label>
+            <select class="form-select" name="leader_id" required>
+                <option value="">Select</option>
+                {% for user in leaders %}
+                <option value="{{ user.id }}">{{ user.name }} ({{ user.role }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Start date *</label>
+            <input class="form-control" type="date" name="start_date" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">End date *</label>
+            <input class="form-control" type="date" name="end_date" required>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Status *</label>
+            <select class="form-select" name="status" required>
+                {% for status in project_statuses %}
+                <option value="{{ status }}">{{ status }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Assy P/N</label>
+            <input class="form-control" name="assy_pn">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">1QA</label>
+            <input class="form-control" name="one_qa">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">2QA</label>
+            <input class="form-control" name="two_qa">
+        </div>
+        <div class="col-md-4">
+            <label class="form-label">SOP</label>
+            <input class="form-control" name="sop">
+        </div>
+    </div>
+    <div class="form-actions">
+        <button class="btn btn-success" type="submit">Save</button>
+        <a class="btn btn-secondary" href="{{ url_for('main.menu') }}">Back</a>
+        <a class="btn btn-teal" href="{{ url_for('main.overall_projects') }}">Main screen</a>
+    </div>
+</form>
+{% endblock %}

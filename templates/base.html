@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>NP/ECI Project Management</title>
+    <link href="{{ url_for('static', filename='vendor/bootstrap/css/bootstrap.min.css') }}" rel="stylesheet">
+    <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet">
+</head>
+<body
+    data-idle-enabled="{{ '0' if request.endpoint in ['main.login', 'main.waiting_screen_1', 'main.waiting_screen_2'] else '1' }}"
+    data-idle-url="{{ url_for('main.waiting_screen_1') if current_user else '' }}"
+    data-idle-ms="30000"
+>
+<div class="app-shell {{ 'with-sidebar' if show_sidebar else 'no-sidebar' }}">
+    {% if show_sidebar %}
+    <aside class="sidebar">
+        <h5>Dashboard</h5>
+        <div class="sidebar-user">{{ current_user.name }}<br><span>{{ current_user.role|title }}</span></div>
+        <a href="{{ url_for('main.dashboard') }}" class="{{ 'active' if request.endpoint == 'main.dashboard' else '' }}">Dashboard</a>
+        <a href="{{ url_for('main.overall_projects') }}" class="{{ 'active' if request.endpoint == 'main.overall_projects' else '' }}">Overall Projects</a>
+        <a href="{{ url_for('main.task_alert_list') }}" class="{{ 'active' if request.endpoint == 'main.task_alert_list' else '' }}">Task Alert List</a>
+        <a href="{{ url_for('main.menu') }}" class="{{ 'active' if request.endpoint == 'main.menu' else '' }}">Menu</a>
+        <a href="{{ url_for('main.waiting_screen_1') }}">Waiting Screen</a>
+        {% if can_manage_users %}
+        <a href="{{ url_for('main.users') }}" class="{{ 'active' if request.endpoint in ['main.users', 'main.add_user', 'main.edit_user'] else '' }}">User List</a>
+        {% endif %}
+        <a href="{{ url_for('main.logout') }}">Logout</a>
+    </aside>
+    {% endif %}
+    <main class="content">
+        <div class="top-title">
+            <strong>NP/ECI Project Management</strong>
+            {% if current_user %}
+            <span>
+                {{ current_user.role|title }}
+                {% if current_user.role == 'staff' %}
+                <a class="staff-logout" href="{{ url_for('main.logout') }}">Logout</a>
+                {% endif %}
+            </span>
+            {% endif %}
+        </div>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+            <div class="message-stack">
+                {% for category, message in messages %}
+                <div class="alert alert-{{ category }} py-2 mb-2">{{ message }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</div>
+<script src="{{ url_for('static', filename='vendor/bootstrap/js/bootstrap.bundle.min.js') }}"></script>
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</body>
+</html>

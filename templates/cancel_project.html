@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="center-title">Cancel Project</h1>
+<form class="cancel-form" method="post" enctype="multipart/form-data" id="cancelForm">
+    <div class="row mb-4 align-items-center">
+        <label class="col-md-2 col-form-label">P.I.C input:</label>
+        <div class="col-md-4"><input class="form-control highlight-input" name="pic_input" required></div>
+    </div>
+    <div class="row mb-4 align-items-center">
+        <label class="col-md-2 col-form-label">Reason:</label>
+        <div class="col-md-8"><input class="form-control highlight-input" name="reason" required></div>
+    </div>
+    <div class="row mb-4">
+        <label class="col-md-2 col-form-label">Evidence:</label>
+        <div class="col-md-8">
+            <input class="form-control highlight-input evidence-input" type="file" name="evidence_file" id="evidenceFile" required>
+            <div class="form-text">Excel, PDF, PNG, PPT, and common document files are supported.</div>
+        </div>
+    </div>
+    <div class="bottom-bar justify-content-end">
+        <button class="btn btn-teal" type="button" data-bs-toggle="modal" data-bs-target="#confirmCancelModal">Send</button>
+        <a class="btn btn-teal" href="{{ url_for('main.project_detail', id=project.id) }}">Back</a>
+        <a class="btn btn-teal" href="{{ url_for('main.overall_projects') }}">Main screen</a>
+    </div>
+</form>
+
+<div class="modal fade" id="confirmCancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Confirm Cancel</h5><button class="btn-close" type="button" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">Are you sure to cancel this project?</div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">No</button>
+                <button class="btn btn-danger" type="button" id="confirmCancelButton">Yes, cancel project</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="evidenceWarningModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header"><h5 class="modal-title">Evidence Required</h5><button class="btn-close" type="button" data-bs-dismiss="modal"></button></div>
+            <div class="modal-body">Please attach evidence before canceling this project.</div>
+            <div class="modal-footer"><button class="btn btn-primary" type="button" data-bs-dismiss="modal">OK</button></div>
+        </div>
+    </div>
+</div>
+{% endblock %}

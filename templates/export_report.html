@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="screen-title">Export Report</h1>
+<form class="form-panel" method="get">
+    <div class="row g-3">
+        <div class="col-md-3">
+            <label class="form-label">Criteria</label>
+            <select class="form-select" name="criteria">
+                <option value="">All</option>
+                <option value="NP">NP</option>
+                <option value="ECI">ECI</option>
+            </select>
+        </div>
+        <div class="col-md-3"><label class="form-label">Project name</label><input class="form-control" name="project_name"></div>
+        <div class="col-md-3">
+            <label class="form-label">Project P.I.C</label>
+            <select class="form-select" name="project_pic_id">
+                <option value="">All</option>
+                {% for user in pic_users %}
+                <option value="{{ user.id }}">{{ user.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label">Status</label>
+            <select class="form-select" name="status">
+                <option value="">All</option>
+                {% for status in project_statuses %}
+                <option value="{{ status }}">{{ status }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3"><label class="form-label">Date from</label><input class="form-control" type="date" name="date_from"></div>
+        <div class="col-md-3"><label class="form-label">Date to</label><input class="form-control" type="date" name="date_to"></div>
+    </div>
+    <div class="form-actions">
+        <button class="btn btn-success" type="submit">Export Excel</button>
+        <a class="btn btn-teal" href="{{ url_for('main.menu') }}">Back</a>
+    </div>
+</form>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="screen-title">Dashboard</h1>
+<div class="row g-3 dashboard-grid">
+    <div class="col-md-3"><div class="metric-card"><span>Total Projects</span><strong>{{ total_projects }}</strong></div></div>
+    <div class="col-md-3"><div class="metric-card"><span>Total Tasks</span><strong>{{ total_tasks }}</strong></div></div>
+    <div class="col-md-3"><div class="metric-card danger"><span>Overdue Projects</span><strong>{{ overdue_projects }}</strong></div></div>
+    <div class="col-md-3"><div class="metric-card warning"><span>Alert Tasks</span><strong>{{ alert_tasks }}</strong></div></div>
+</div>
+<div class="quick-actions mt-4">
+    <a class="btn btn-teal" href="{{ url_for('main.overall_projects') }}">Overall Projects</a>
+    <a class="btn btn-teal" href="{{ url_for('main.task_alert_list') }}">Task Alert List</a>
+    <a class="btn btn-teal" href="{{ url_for('main.menu') }}">Menu</a>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div data-auto-redirect-url="{{ url_for('main.waiting_screen_1') }}" data-auto-redirect-ms="30000"></div>
+<h1 class="center-title">Waiting Screen 2</h1>
+<h5>Overdue/Due soon projects list</h5>
+<div class="table-responsive">
+    <table class="table table-bordered schedule-table waiting-table">
+        <thead><tr><th>Project ID</th><th>Project Name</th><th>Project P.I.C</th><th>Start date</th><th>End date</th><th>Status</th></tr></thead>
+        <tbody>
+        {% for project in projects %}
+        {% set visual = visual_status(project) %}
+        <tr>
+            <td>{{ project.project_code }}</td>
+            <td>{{ project.project_name }}</td>
+            <td>{{ project.project_pic.name }}</td>
+            <td>{{ project.start_date|date_fmt }}</td>
+            <td>{{ project.end_date|date_fmt }}</td>
+            <td><span class="status-pill status-{{ visual|lower|replace(' ', '-') }}">{{ visual }}</span></td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+<div class="bottom-bar justify-content-end"><a class="btn btn-teal" href="{{ url_for('main.overall_projects') }}">Main screen</a></div>
+{% endblock %}

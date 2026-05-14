@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block content %}
+<h1 class="center-title">Upload File</h1>
+<div class="upload-callout">Upload an Excel schedule file. Bold rows are converted to projects, normal rows are converted to tasks.</div>
+<form class="form-panel mb-4" method="post" enctype="multipart/form-data">
+    <div class="row g-3">
+        <div class="col-md-3"><label class="form-label">Content</label><input class="form-control" name="content" value="{{ 'Schedule import' if not project else '' }}" required></div>
+        <div class="col-md-3"><label class="form-label">Department PIC</label><input class="form-control" name="department_pic" value="{{ current_user.name }}" required></div>
+        <div class="col-md-3"><label class="form-label">Document/File</label><input class="form-control" type="file" name="document" accept=".xlsx,.xlsm,.xls,.pdf,.png,.ppt,.pptx,.doc,.docx,.txt,.csv" required></div>
+        <div class="col-md-3"><label class="form-label">Note</label><input class="form-control" name="note"></div>
+    </div>
+    <div class="form-actions"><button class="btn btn-success" type="submit">Upload</button></div>
+</form>
+<div class="table-responsive">
+    <table class="table table-bordered upload-table">
+        <thead><tr><th>Content</th><th>Department PIC</th><th>Document/File</th><th>Note</th><th>Uploaded By</th><th>Uploaded At</th><th>Action</th></tr></thead>
+        <tbody>
+        {% set file_rows = files if files is defined else project.files %}
+        {% for file in file_rows %}
+        <tr>
+            <td>{{ file.content }}</td>
+            <td>{{ file.department_pic }}</td>
+            <td>{{ file.file_name }}</td>
+            <td>
+                {{ file.note or '-' }}
+                {% for schedule_import in file.schedule_imports %}
+                <div><small>Converted: {{ schedule_import.project_count }} project(s), {{ schedule_import.task_count }} task(s)</small></div>
+                {% endfor %}
+            </td>
+            <td>{{ file.uploader.name if file.uploader else '-' }}</td>
+            <td>{{ file.uploaded_at|date_fmt }}</td>
+            <td>
+                <a class="icon-btn icon-primary" href="{{ url_for('main.download_project_file', id=file.id) }}" title="Download">
+                    <img src="{{ url_for('static', filename='icons/download.svg') }}" alt="Download">
+                </a>
+                <button class="icon-btn" type="button" data-bs-toggle="modal" data-bs-target="#editFileModal{{ file.id }}" title="Edit">
+                    <img src="{{ url_for('static', filename='icons/pencil-square.svg') }}" alt="Edit">
+                </button>
+                <form class="d-inline" method="post" action="{{ url_for('main.delete_project_file', id=file.id) }}" data-confirm="Delete this file? Imported projects and tasks from this file will also be removed.">
+                    <button class="icon-btn icon-danger" type="submit" title="Delete">
+                        <img src="{{ url_for('static', filename='icons/trash.svg') }}" alt="Delete">
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+{% for file in file_rows %}
+<div class="modal fade" id="editFileModal{{ file.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{{ url_for('main.edit_project_file', id=file.id) }}">
+                <div class="modal-header">
+                    <h5 class="modal-title">Edit File Metadata</h5>
+                    <button class="btn-close" type="button" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Content</label>
+                        <input class="form-control" name="content" value="{{ file.content }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Department PIC</label>
+                        <input class="form-control" name="department_pic" value="{{ file.department_pic }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Note</label>
+                        <textarea class="form-control" name="note" rows="3">{{ file.note or '' }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" type="button" data-bs-dismiss="modal">Close</button>
+                    <button class="btn btn-primary" type="submit">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+<div class="bottom-bar justify-content-end">
+    <a class="btn btn-teal" href="{{ url_for('main.menu') }}">Menu</a>
+    {% if project %}
+    <a class="btn btn-teal" href="{{ url_for('main.project_detail', id=project.id) }}">Back</a>
+    {% else %}
+    <a class="btn btn-teal" href="{{ url_for('main.menu') }}">Back</a>
+    {% endif %}
+    <a class="btn btn-teal" href="{{ url_for('main.overall_projects') }}">Main screen</a>
+</div>
+{% endblock %}
